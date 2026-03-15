@@ -1,0 +1,114 @@
+# Default values for spring-java-app.
+# This is a YAML-formatted file.
+
+# Application configuration
+replicaCount: 2
+
+image:
+  repository: perdita997/spring-app
+  tag: "latest"
+  pullPolicy: Always
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Container ports
+containerPort: 8080
+
+# Application environment variables
+app:
+  env:
+    DB_HOST: ""
+    DB_PORT: "5432"
+    DB_NAME: "appdb"
+    DB_USER: "postgres"
+
+# PostgreSQL configuration
+postgresql:
+  enabled: true
+  image: postgres:15
+  containerPort: 5432
+  
+  persistence:
+    enabled: true
+    size: 4Gi
+    storageClass: ""
+  
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "200m"
+  
+  database:
+    name: appdb
+    user: postgres
+
+# Resource limits for the Spring app
+resources:
+  requests:
+    memory: "512Mi"
+    cpu: "250m"
+  limits:
+    memory: "1Gi"
+    cpu: "500m"
+
+# Pod autoscaling
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: spring-app.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Probes configuration
+livenessProbe:
+  path: /actuator/health
+  initialDelaySeconds: 90
+  periodSeconds: 10
+  failureThreshold: 5
+
+readinessProbe:
+  path: /actuator/health
+  initialDelaySeconds: 60
+  periodSeconds: 5
+  failureThreshold: 5
+
+# Service account
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# Pod security context
+podSecurityContext: {}
+
+# Container security context
+securityContext: {}
+
+# Node selector, tolerations, affinity
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
